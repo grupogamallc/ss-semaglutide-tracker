@@ -25,6 +25,9 @@ body{font-family:'DM Sans',system-ui,sans-serif;background:#f8fafc;min-height:10
 .btn-sync:disabled{opacity:.5;cursor:not-allowed}
 .btn-add{padding:8px 16px;border-radius:10px;border:none;cursor:pointer;font-size:13px;font-weight:700;font-family:inherit;color:#fff;background:linear-gradient(135deg,#a5bc2e,#7a9a1e);transition:all .2s}
 .btn-add:hover{transform:scale(1.03);box-shadow:0 4px 12px #a5bc2e44}
+.btn-load{padding:6px 14px;border-radius:8px;border:none;cursor:pointer;font-size:12px;font-weight:700;font-family:inherit;color:#fff;background:#0ea5e9;transition:all .2s}
+.btn-load:hover{background:#0284c7}
+.btn-load:disabled{opacity:.5;cursor:not-allowed}
 .add-panel{background:#fff;border-radius:16px;padding:20px 24px;margin-bottom:18px;border:2px solid #a5bc2e;box-shadow:0 4px 16px rgba(165,188,46,.15)}
 .add-panel h3{font-size:15px;font-weight:700;color:#0f172a;margin-bottom:14px;display:flex;align-items:center;gap:8px}
 .add-row{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}
@@ -122,12 +125,11 @@ body{font-family:'DM Sans',system-ui,sans-serif;background:#f8fafc;min-height:10
     <div class="header-actions">
       <span class="sync-status sync-ok" id="syncStatus">● Conectado</span>
       <button class="btn-add" id="addBtn">＋ Agregar Paciente</button>
+      <button class="btn-load" id="loadBtn">📥 Cargar datos</button>
       <button class="btn-sync" id="syncBtn">☁️ Sync</button>
       <span class="reset-link" id="resetBtn">Resetear</span>
     </div>
   </div>
-
-  <!-- ADD PATIENT PANEL -->
   <div class="add-panel hidden" id="addPanel">
     <h3>➕ Agregar Nuevo Paciente</h3>
     <div class="add-row">
@@ -140,10 +142,7 @@ body{font-family:'DM Sans',system-ui,sans-serif;background:#f8fafc;min-height:10
       <button class="btn-cancel-add" id="cancelAddBtn">Cancelar</button>
     </div>
   </div>
-
-  <!-- INVENTORY PANEL -->
   <div class="inv-panel"><div class="inv-header" id="invToggle"><h2>📦 Inventario & Orden de Compra</h2><span class="inv-toggle" id="invArrow">▼ Abrir</span></div><div class="inv-body hidden" id="invBody"><div class="inv-input-row"><div class="inv-group"><div class="inv-label">Unidades en stock actual</div><input type="number" class="inv-input" id="stockInput" min="0" placeholder="0"></div><button class="btn-inv" id="calcBtn">Calcular</button></div><div id="invResults"></div></div></div>
-
   <div class="kpis" id="kpis"></div>
   <input class="search" type="text" placeholder="Buscar paciente..." id="search">
   <div class="filters">
@@ -179,11 +178,39 @@ function fmtDate(d){var dt=new Date(d);return dt.toLocaleDateString('es-MX',{day
 function safeId(n){return n.replace(/[^a-zA-Z0-9]/g,'_')}
 function fmt(n){return n.toLocaleString('en-US')}
 
-// Google Sheets
+// Google Sheets API
 function setSyncStatus(type){var el=document.getElementById('syncStatus');if(type==='ok'){el.className='sync-status sync-ok';el.textContent='● Sincronizado'}else if(type==='pending'){el.className='sync-status sync-pending';el.textContent='● Enviando...'}else{el.className='sync-status sync-err';el.textContent='● Error sync'}}
 function postToSheet(payload){setSyncStatus('pending');fetch(API_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(payload)}).then(function(){setSyncStatus('ok')}).catch(function(){setSyncStatus('err')})}
 function logDoseToSheet(nombre,units,semana){postToSheet({action:'log_dose',nombre:nombre,units:units,semana:semana})}
 function syncAll(){document.getElementById('syncBtn').disabled=true;postToSheet({action:'sync',patients:DATA.filter(function(r){return r.nombre})});if(stockOnHand!==null)postToSheet({action:'update_stock',stock:stockOnHand});setTimeout(function(){document.getElementById('syncBtn').disabled=false;toast('☁️ Sincronizado')},2000)}
+
+// LOAD DATA FROM GOOGLE SHEETS
+function loadFromSheet(){
+  var btn=document.getElementById('loadBtn');
+  btn.disabled=true;btn.textContent='⏳ Cargando...';
+  fetch(API_URL)
+    .then(function(r){return r.json()})
+    .then(function(result){
+      if(result.status==='ok'&&result.patients&&result.patients.length>0){
+        DATA=result.patients.filter(function(r){return r.nombre});
+        save();renderKPIs();renderList();if(invOpen)renderInventory();
+        toast('📥 '+DATA.length+' pacientes cargados desde Google Sheets');
+      }else if(result.status==='empty'){
+        toast('⚠️ No hay datos en Google Sheets. Haz Sync primero.');
+      }else{
+        toast('⚠️ Respuesta inesperada del servidor');
+      }
+      btn.disabled=false;btn.textContent='📥 Cargar datos';
+    })
+    .catch(function(err){
+      console.error('Load error:',err);
+      toast('❌ Error al cargar. Verifica conexión.');
+      btn.disabled=false;btn.textContent='📥 Cargar datos';
+    });
+}
+document.getElementById('loadBtn').addEventListener('click',function(){
+  if(confirm('¿Cargar datos desde Google Sheets?\nEsto reemplaza los datos locales con los del servidor.'))loadFromSheet();
+});
 
 // Add Patient
 document.getElementById('addBtn').addEventListener('click',function(){var p=document.getElementById('addPanel');if(p.classList.contains('hidden')){p.classList.remove('hidden');document.getElementById('addNombre').focus()}else{p.classList.add('hidden')}});
