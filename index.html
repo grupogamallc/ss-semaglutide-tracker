@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Semaglutide Tracker — Skinny Sekret</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'DM Sans',system-ui,sans-serif;background:#f8fafc;min-height:100vh;padding:20px 16px}
+.wrap{max-width:900px;margin:0 auto}
+.header{display:flex;align-items:center;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+.logo{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#a5bc2e,#7a9a1e);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.header h1{font-size:22px;font-weight:700;color:#0f172a}
+.header p{font-size:13px;color:#64748b}
+.header-actions{margin-left:auto;display:flex;gap:8px;align-items:center}
+.reset-link{font-size:11px;color:#94a3b8;cursor:pointer;text-decoration:underline}
+.reset-link:hover{color:#dc2626}
+.sync-status{font-size:11px;padding:4px 10px;border-radius:8px;font-weight:600}
+.sync-ok{background:#f0fdf4;color:#16a34a}
+.sync-err{background:#fef2f2;color:#dc2626}
+.sync-pending{background:#fffbeb;color:#f59e0b}
+.btn-sync{padding:6px 14px;border-radius:8px;border:none;cursor:pointer;font-size:12px;font-weight:700;font-family:inherit;color:#fff;background:#6366f1;transition:all .2s}
+.btn-sync:hover{background:#4f46e5}
+.btn-sync:disabled{opacity:.5;cursor:not-allowed}
+.inv-panel{background:#fff;border-radius:16px;padding:20px 24px;margin-bottom:18px;border:2px solid #e2e8f0;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.inv-header{display:flex;align-items:center;justify-content:space-between;cursor:pointer;gap:12px}
+.inv-header h2{font-size:16px;font-weight:700;color:#0f172a;display:flex;align-items:center;gap:8px}
+.inv-toggle{font-size:12px;color:#94a3b8;font-weight:600}
+.inv-body{margin-top:16px}
+.inv-input-row{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin-bottom:16px}
+.inv-group{display:flex;flex-direction:column;gap:4px}
+.inv-label{font-size:11px;font-weight:600;color:#94a3b8;text-transform:uppercase;letter-spacing:.5px}
+.inv-input{width:140px;padding:10px 14px;border-radius:10px;border:1px solid #e2e8f0;font-size:18px;font-family:inherit;font-weight:700;text-align:center;outline:none}
+.inv-input:focus{border-color:#a5bc2e;box-shadow:0 0 0 3px #a5bc2e22}
+.btn-inv{padding:10px 20px;border-radius:10px;border:none;cursor:pointer;font-size:14px;font-weight:700;font-family:inherit;color:#fff;background:linear-gradient(135deg,#6366f1,#4f46e5);transition:all .2s}
+.btn-inv:hover{transform:scale(1.03);box-shadow:0 4px 12px rgba(99,102,241,.3)}
+.inv-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:16px}
+.inv-card{border-radius:12px;padding:14px 16px}
+.inv-card-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;opacity:.8}
+.inv-card-value{font-size:24px;font-weight:700;margin-top:2px}
+.inv-card-sub{font-size:12px;margin-top:2px;opacity:.7}
+.inv-stock{background:#eef2ff;color:#4338ca}
+.inv-owed-min{background:#fffbeb;color:#b45309}
+.inv-owed-max{background:#fef2f2;color:#dc2626}
+.inv-result{background:#f0fdf4;color:#16a34a}
+.inv-result.deficit{background:#fef2f2;color:#dc2626}
+.inv-note{font-size:12px;color:#64748b;margin-top:12px;font-style:italic;line-height:1.5}
+.hidden{display:none}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:18px}
+.kpi{background:#fff;border-radius:14px;padding:16px 18px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.kpi-label{font-size:11px;font-weight:600;color:#94a3b8;text-transform:uppercase;letter-spacing:.8px}
+.kpi-value{font-size:26px;font-weight:700;color:#0f172a;margin-top:2px}
+.kpi-sub{font-size:12px;color:#64748b;margin-top:1px}
+.kpi-green{border-left:4px solid #a5bc2e}.kpi-red{border-left:4px solid #dc2626}.kpi-yellow{border-left:4px solid #f59e0b}.kpi-purple{border-left:4px solid #6366f1}
+.search{width:100%;padding:11px 16px;border-radius:12px;border:1px solid #e2e8f0;font-size:15px;outline:none;background:#fff;font-family:inherit}
+.search:focus{border-color:#a5bc2e;box-shadow:0 0 0 3px #a5bc2e22}
+.filters{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center}
+.fbtn{padding:6px 14px;border-radius:20px;border:none;cursor:pointer;font-size:13px;font-weight:600;transition:all .15s;font-family:inherit}
+.sort-select{margin-left:auto;padding:6px 10px;border-radius:10px;border:1px solid #e2e8f0;font-size:13px;background:#fff;color:#475569;font-family:inherit}
+.count{font-size:13px;color:#94a3b8;margin-top:6px}
+.patients{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.pcard{background:#fff;border-radius:14px;padding:14px 18px;cursor:pointer;border:1px solid #f1f5f9;box-shadow:0 1px 2px rgba(0,0,0,.04);transition:all .2s}
+.pcard:hover{box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.prow{display:flex;align-items:center;gap:10px}
+.badge{display:inline-block;padding:3px 10px;border-radius:8px;font-size:11px;font-weight:700;flex-shrink:0;min-width:62px;text-align:center}
+.pname{font-weight:600;font-size:14px;color:#0f172a;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pbar-wrap{width:72px;flex-shrink:0}
+.pbar{height:6px;border-radius:3px;background:#f1f5f9;overflow:hidden}
+.pbar-fill{height:100%;border-radius:3px;transition:width .3s}
+.pbar-pct{font-size:10px;color:#94a3b8;text-align:right;margin-top:2px}
+.pweeks{font-size:13px;color:#64748b;flex-shrink:0;width:55px;text-align:right}
+.detail{margin-top:14px;padding-top:14px;border-top:1px solid #f1f5f9}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.dl{font-size:11px;color:#94a3b8;font-weight:600;text-transform:uppercase}
+.dv{font-size:15px;font-weight:600;color:#0f172a}
+.ds{font-size:12px;color:#64748b}
+.dose-section{margin-top:16px;padding-top:16px;border-top:2px solid #a5bc2e33}
+.dose-title{font-size:13px;font-weight:700;color:#0f172a;margin-bottom:10px}
+.dose-row{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+.dose-group{display:flex;flex-direction:column;gap:3px}
+.dose-lbl{font-size:11px;color:#94a3b8;font-weight:600;text-transform:uppercase}
+.dose-input{width:100px;padding:9px 12px;border-radius:10px;border:1px solid #e2e8f0;font-size:16px;font-family:inherit;font-weight:600;text-align:center;outline:none}
+.dose-input:focus{border-color:#a5bc2e;box-shadow:0 0 0 3px #a5bc2e22}
+.btn-admin{padding:10px 22px;border-radius:10px;border:none;cursor:pointer;font-size:14px;font-weight:700;font-family:inherit;color:#fff;background:linear-gradient(135deg,#a5bc2e,#7a9a1e);transition:all .2s;white-space:nowrap}
+.btn-admin:hover{transform:scale(1.03);box-shadow:0 4px 12px #a5bc2e44}
+.btn-admin:active{transform:scale(.98)}
+.dose-note{font-size:12px;color:#64748b;margin-top:8px;font-style:italic}
+.change-dosis{margin-top:10px;display:flex;align-items:center;gap:8px}
+.btn-change{padding:5px 12px;border-radius:8px;border:1px solid #e2e8f0;cursor:pointer;font-size:12px;font-weight:600;font-family:inherit;color:#64748b;background:#f8fafc;transition:all .15s}
+.btn-change:hover{border-color:#6366f1;color:#6366f1}
+.history{margin-top:14px}
+.hist-title{font-size:12px;font-weight:600;color:#94a3b8;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.hist-item{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:13px;color:#475569;border-bottom:1px solid #f8fafc}
+.hist-dot{width:6px;height:6px;border-radius:50%;background:#a5bc2e;flex-shrink:0}
+.hist-date{color:#94a3b8;font-size:11px;flex-shrink:0;min-width:110px}
+.hist-empty{font-size:12px;color:#cbd5e1;font-style:italic}
+.completed-banner{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:10px 14px;margin-top:12px;font-size:13px;color:#16a34a;font-weight:600;text-align:center}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(100px);background:#0f172a;color:#fff;padding:14px 24px;border-radius:12px;font-size:14px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.2);z-index:999;transition:transform .3s ease;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.toast.show{transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <div class="logo">💉</div>
+    <div><h1>Semaglutide Tracker</h1><p>Skinny Sekret — Pacientes Activos 2026</p></div>
+    <div class="header-actions">
+      <span class="sync-status sync-ok" id="syncStatus">● Conectado</span>
+      <button class="btn-sync" id="syncBtn" onclick="syncAll()">☁️ Sync</button>
+      <span class="reset-link" id="resetBtn">Resetear</span>
+    </div>
+  </div>
+  <div class="inv-panel"><div class="inv-header" id="invToggle"><h2>📦 Inventario & Orden de Compra</h2><span class="inv-toggle" id="invArrow">▼ Abrir</span></div><div class="inv-body hidden" id="invBody"><div class="inv-input-row"><div class="inv-group"><div class="inv-label">Unidades en stock actual</div><input type="number" class="inv-input" id="stockInput" min="0" placeholder="0"></div><button class="btn-inv" id="calcBtn">Calcular</button></div><div id="invResults"></div></div></div>
+  <div class="kpis" id="kpis"></div>
+  <input class="search" type="text" placeholder="Buscar paciente..." id="search">
+  <div class="filters">
+    <button class="fbtn" data-f="TODOS">TODOS</button>
+    <button class="fbtn" data-f="URGENTE">URGENTE</button>
+    <button class="fbtn" data-f="PRONTO">PRONTO</button>
+    <button class="fbtn" data-f="ACTIVO">ACTIVO</button>
+    <button class="fbtn" data-f="GRATIS">GRATIS</button>
+    <button class="fbtn" data-f="COMPLETADO">COMPLETADO</button>
+    <select class="sort-select" id="sortSel"><option value="restantes_asc">Menos semanas primero</option><option value="restantes_desc">Más semanas primero</option><option value="dosis_desc">Mayor dosis primero</option><option value="nombre">Alfabético</option></select>
+  </div>
+  <div class="count" id="count"></div>
+  <div class="patients" id="patients"></div>
+</div>
+<div class="toast" id="toast"><span id="toastMsg"></span></div>
+<script>
+// ── CONFIG ──
+const API_URL = "https://script.google.com/macros/s/AKfycbw7lifewDhhVCI7GRpP83a_TMO8Ixlr-bLZ2ZRkeGgAnFG76IAaWlEx_6WSuxVj2Qi1BA/exec";
+
+const ORIG=[{"nombre":"CLAUDIA GARCIA #5949","semanas_compradas":24,"semana_actual":21,"semanas_restantes":3,"dosis_actual":40,"restante_min":120,"restante_max":120},{"nombre":"JENNIFER GUZMAN","semanas_compradas":24,"semana_actual":17,"semanas_restantes":7,"dosis_actual":40,"restante_min":280,"restante_max":280},{"nombre":"MARTHA TORRRES","semanas_compradas":24,"semana_actual":17,"semanas_restantes":7,"dosis_actual":20,"restante_min":140,"restante_max":180},{"nombre":"NOEMI SANCHEZ","semanas_compradas":24,"semana_actual":20,"semanas_restantes":4,"dosis_actual":40,"restante_min":160,"restante_max":160},{"nombre":"VERONICA AVILA","semanas_compradas":24,"semana_actual":20,"semanas_restantes":4,"dosis_actual":10,"restante_min":40,"restante_max":80},{"nombre":"NELLYBET SANCHEZ","semanas_compradas":24,"semana_actual":17,"semanas_restantes":7,"dosis_actual":30,"restante_min":210,"restante_max":210},{"nombre":"NATALIA HERNANDEZ","semanas_compradas":12,"semana_actual":9,"semanas_restantes":3,"dosis_actual":10,"restante_min":30,"restante_max":30},{"nombre":"ISELA PAREDON","semanas_compradas":24,"semana_actual":17,"semanas_restantes":7,"dosis_actual":10,"restante_min":70,"restante_max":110},{"nombre":"ERIKA GORDON","semanas_compradas":24,"semana_actual":17,"semanas_restantes":7,"dosis_actual":10,"restante_min":70,"restante_max":110},{"nombre":"ZENAIDA MENDOZA","semanas_compradas":24,"semana_actual":17,"semanas_restantes":7,"dosis_actual":10,"restante_min":70,"restante_max":110},{"nombre":"MYRIAM WILLSON","semanas_compradas":12,"semana_actual":11,"semanas_restantes":1,"dosis_actual":10,"restante_min":10,"restante_max":10},{"nombre":"PEPE GUERREA","semanas_compradas":"GRATIS","semana_actual":20,"semanas_restantes":"GRATIS","dosis_actual":40,"restante_min":null,"restante_max":null},{"nombre":"KAREN MACEDO","semanas_compradas":12,"semana_actual":8,"semanas_restantes":4,"dosis_actual":20,"restante_min":80,"restante_max":120},{"nombre":"MARIA VALENCIANA","semanas_compradas":24,"semana_actual":16,"semanas_restantes":8,"dosis_actual":20,"restante_min":160,"restante_max":160},{"nombre":"IVONNE MORENO","semanas_compradas":24,"semana_actual":16,"semanas_restantes":8,"dosis_actual":10,"restante_min":80,"restante_max":200},{"nombre":"OLINDA BANDA","semanas_compradas":12,"semana_actual":10,"semanas_restantes":2,"dosis_actual":20,"restante_min":40,"restante_max":40},{"nombre":"JACQUELINE IPINA","semanas_compradas":24,"semana_actual":15,"semanas_restantes":9,"dosis_actual":20,"restante_min":180,"restante_max":300},{"nombre":"BELINDA HERNANDEZ","semanas_compradas":16,"semana_actual":12,"semanas_restantes":4,"dosis_actual":10,"restante_min":40,"restante_max":80},{"nombre":"LUZ RAMIREZ LAZO","semanas_compradas":24,"semana_actual":16,"semanas_restantes":8,"dosis_actual":20,"restante_min":160,"restante_max":280},{"nombre":"DONNA BROOKS","semanas_compradas":"GRATIS","semana_actual":16,"semanas_restantes":"GRATIS","dosis_actual":30,"restante_min":null,"restante_max":null},{"nombre":"ARIANA MURILLO","semanas_compradas":24,"semana_actual":15,"semanas_restantes":9,"dosis_actual":20,"restante_min":180,"restante_max":300},{"nombre":"YULIANA IBARRA","semanas_compradas":24,"semana_actual":16,"semanas_restantes":8,"dosis_actual":30,"restante_min":240,"restante_max":320},{"nombre":"BLANCA RAMIREZ","semanas_compradas":12,"semana_actual":8,"semanas_restantes":4,"dosis_actual":10,"restante_min":40,"restante_max":80},{"nombre":"OLGA ADRIANA MENDOZA","semanas_compradas":12,"semana_actual":8,"semanas_restantes":4,"dosis_actual":10,"restante_min":40,"restante_max":80},{"nombre":"PERLA YERA","semanas_compradas":12,"semana_actual":11,"semanas_restantes":1,"dosis_actual":20,"restante_min":20,"restante_max":20},{"nombre":"STEPHANIE ROMAN","semanas_compradas":24,"semana_actual":10,"semanas_restantes":14,"dosis_actual":30,"restante_min":420,"restante_max":380},{"nombre":"STEPHANIE CASTRO","semanas_compradas":12,"semana_actual":4,"semanas_restantes":8,"dosis_actual":20,"restante_min":160,"restante_max":280},{"nombre":"VICTORIA RAMIREZ","semanas_compradas":12,"semana_actual":10,"semanas_restantes":2,"dosis_actual":40,"restante_min":80,"restante_max":80},{"nombre":"MARIA JUAREZ","semanas_compradas":12,"semana_actual":10,"semanas_restantes":2,"dosis_actual":20,"restante_min":40,"restante_max":40},{"nombre":"CARLOS MENDOZA","semanas_compradas":12,"semana_actual":8,"semanas_restantes":4,"dosis_actual":30,"restante_min":120,"restante_max":160},{"nombre":"ANA MONTENEGRO","semanas_compradas":12,"semana_actual":9,"semanas_restantes":3,"dosis_actual":10,"restante_min":30,"restante_max":30},{"nombre":"MARIA DEL CARMEN FILEMON","semanas_compradas":12,"semana_actual":9,"semanas_restantes":3,"dosis_actual":20,"restante_min":60,"restante_max":60},{"nombre":"HANNIA MACEDO","semanas_compradas":12,"semana_actual":9,"semanas_restantes":3,"dosis_actual":10,"restante_min":30,"restante_max":30},{"nombre":"KENIA HERRERA","semanas_compradas":24,"semana_actual":10,"semanas_restantes":14,"dosis_actual":20,"restante_min":280,"restante_max":320},{"nombre":"SANDRA CARREON","semanas_compradas":12,"semana_actual":10,"semanas_restantes":2,"dosis_actual":10,"restante_min":20,"restante_max":20},{"nombre":"ELIZABETH RODRIGUEZ","semanas_compradas":12,"semana_actual":9,"semanas_restantes":3,"dosis_actual":20,"restante_min":60,"restante_max":60},{"nombre":"MARIO ESTRADA","semanas_compradas":12,"semana_actual":5,"semanas_restantes":7,"dosis_actual":10,"restante_min":70,"restante_max":110},{"nombre":"DULCE MEDINA","semanas_compradas":12,"semana_actual":5,"semanas_restantes":7,"dosis_actual":10,"restante_min":70,"restante_max":110},{"nombre":"ISABEL AGUIRRE","semanas_compradas":12,"semana_actual":8,"semanas_restantes":4,"dosis_actual":10,"restante_min":40,"restante_max":80},{"nombre":"MARYI QUBIDES","semanas_compradas":12,"semana_actual":8,"semanas_restantes":4,"dosis_actual":20,"restante_min":80,"restante_max":120},{"nombre":"JOHANNA MORERIRA","semanas_compradas":12,"semana_actual":4,"semanas_restantes":8,"dosis_actual":10,"restante_min":80,"restante_max":200},{"nombre":"JAIME LOPEZ","semanas_compradas":12,"semana_actual":8,"semanas_restantes":4,"dosis_actual":10,"restante_min":40,"restante_max":80},{"nombre":"ALICIA JUAREZ","semanas_compradas":12,"semana_actual":7,"semanas_restantes":5,"dosis_actual":10,"restante_min":50,"restante_max":90},{"nombre":"VICTOR PALOMINO","semanas_compradas":12,"semana_actual":7,"semanas_restantes":5,"dosis_actual":10,"restante_min":50,"restante_max":90},{"nombre":"ANA HERNANDEZ #5047","semanas_compradas":12,"semana_actual":8,"semanas_restantes":4,"dosis_actual":30,"restante_min":120,"restante_max":160},{"nombre":"SONIA GONZALEZ","semanas_compradas":12,"semana_actual":7,"semanas_restantes":5,"dosis_actual":20,"restante_min":100,"restante_max":140},{"nombre":"ANGELICA ZAMORAA","semanas_compradas":12,"semana_actual":5,"semanas_restantes":7,"dosis_actual":10,"restante_min":70,"restante_max":110},{"nombre":"ADRIANA JUAREZ","semanas_compradas":12,"semana_actual":8,"semanas_restantes":4,"dosis_actual":10,"restante_min":40,"restante_max":80},{"nombre":"MONICA CEJA","semanas_compradas":12,"semana_actual":4,"semanas_restantes":8,"dosis_actual":10,"restante_min":80,"restante_max":200},{"nombre":"MARIA CAMPOS","semanas_compradas":12,"semana_actual":5,"semanas_restantes":7,"dosis_actual":10,"restante_min":70,"restante_max":110},{"nombre":"KARLA DIAZ","semanas_compradas":12,"semana_actual":8,"semanas_restantes":4,"dosis_actual":10,"restante_min":40,"restante_max":80},{"nombre":"HORACIO ORTEGA","semanas_compradas":12,"semana_actual":6,"semanas_restantes":6,"dosis_actual":20,"restante_min":120,"restante_max":160},{"nombre":"NANCY RODRIGUEZ","semanas_compradas":12,"semana_actual":5,"semanas_restantes":7,"dosis_actual":20,"restante_min":140,"restante_max":180},{"nombre":"BARBARA HOLGUIN","semanas_compradas":12,"semana_actual":6,"semanas_restantes":6,"dosis_actual":20,"restante_min":120,"restante_max":160},{"nombre":"ALEXANDRE FREITA","semanas_compradas":12,"semana_actual":6,"semanas_restantes":6,"dosis_actual":10,"restante_min":60,"restante_max":100},{"nombre":"AIMEE LOPEZ","semanas_compradas":12,"semana_actual":6,"semanas_restantes":6,"dosis_actual":20,"restante_min":120,"restante_max":160},{"nombre":"KEYLEE ORTUNO","semanas_compradas":12,"semana_actual":6,"semanas_restantes":6,"dosis_actual":10,"restante_min":60,"restante_max":100},{"nombre":"ERICA CISNEROS","semanas_compradas":12,"semana_actual":4,"semanas_restantes":8,"dosis_actual":30,"restante_min":240,"restante_max":320},{"nombre":"ALEJANDRINA CASTILLO","semanas_compradas":12,"semana_actual":6,"semanas_restantes":6,"dosis_actual":20,"restante_min":120,"restante_max":160},{"nombre":"ANA LUISA PENA","semanas_compradas":12,"semana_actual":5,"semanas_restantes":7,"dosis_actual":10,"restante_min":70,"restante_max":110},{"nombre":"ELIZABETH RAMOS","semanas_compradas":12,"semana_actual":5,"semanas_restantes":7,"dosis_actual":10,"restante_min":70,"restante_max":110},{"nombre":"JENNY GARCIA","semanas_compradas":12,"semana_actual":4,"semanas_restantes":8,"dosis_actual":10,"restante_min":80,"restante_max":200},{"nombre":"ANAYELY BELLO","semanas_compradas":12,"semana_actual":3,"semanas_restantes":9,"dosis_actual":30,"restante_min":270,"restante_max":350},{"nombre":"LUCINA ROSALES","semanas_compradas":12,"semana_actual":4,"semanas_restantes":8,"dosis_actual":10,"restante_min":80,"restante_max":200},{"nombre":"ALMA PEDROZA","semanas_compradas":12,"semana_actual":5,"semanas_restantes":7,"dosis_actual":10,"restante_min":70,"restante_max":110},{"nombre":"MINERVA GALVAN","semanas_compradas":12,"semana_actual":3,"semanas_restantes":9,"dosis_actual":10,"restante_min":90,"restante_max":210},{"nombre":"MISAEL PAREDES","semanas_compradas":12,"semana_actual":4,"semanas_restantes":8,"dosis_actual":10,"restante_min":80,"restante_max":200},{"nombre":"ROSA HERRERA","semanas_compradas":12,"semana_actual":5,"semanas_restantes":7,"dosis_actual":10,"restante_min":70,"restante_max":110},{"nombre":"MIRIAM LOYOLA","semanas_compradas":12,"semana_actual":4,"semanas_restantes":8,"dosis_actual":10,"restante_min":80,"restante_max":200},{"nombre":"SOFIA CARDOSO","semanas_compradas":12,"semana_actual":3,"semanas_restantes":9,"dosis_actual":10,"restante_min":90,"restante_max":210},{"nombre":"FABIOLA CAMPUZANO","semanas_compradas":12,"semana_actual":4,"semanas_restantes":8,"dosis_actual":10,"restante_min":80,"restante_max":200},{"nombre":"CECILIA GOMEZ","semanas_compradas":12,"semana_actual":2,"semanas_restantes":10,"dosis_actual":10,"restante_min":100,"restante_max":220},{"nombre":"ANDREA GARCIA","semanas_compradas":12,"semana_actual":2,"semanas_restantes":10,"dosis_actual":10,"restante_min":100,"restante_max":220},{"nombre":"MARFELIA PINEDA","semanas_compradas":12,"semana_actual":4,"semanas_restantes":8,"dosis_actual":10,"restante_min":80,"restante_max":200},{"nombre":"FLOR GUTIERREZ","semanas_compradas":12,"semana_actual":4,"semanas_restantes":8,"dosis_actual":10,"restante_min":80,"restante_max":200},{"nombre":"LETICIA RODRIGUEZ","semanas_compradas":12,"semana_actual":4,"semanas_restantes":8,"dosis_actual":10,"restante_min":80,"restante_max":200},{"nombre":"ANAHI AQUINO","semanas_compradas":12,"semana_actual":4,"semanas_restantes":8,"dosis_actual":10,"restante_min":80,"restante_max":200},{"nombre":"ANA TORRES","semanas_compradas":12,"semana_actual":1,"semanas_restantes":11,"dosis_actual":10,"restante_min":110,"restante_max":230},{"nombre":"MARIA AGUILAR","semanas_compradas":12,"semana_actual":1,"semanas_restantes":11,"dosis_actual":10,"restante_min":110,"restante_max":230},{"nombre":"VERONICA SANCHEZ","semanas_compradas":12,"semana_actual":1,"semanas_restantes":11,"dosis_actual":10,"restante_min":110,"restante_max":230},{"nombre":"GUILLERMINA RIOS","semanas_compradas":12,"semana_actual":1,"semanas_restantes":11,"dosis_actual":10,"restante_min":110,"restante_max":230}];
+
+let DATA=JSON.parse(localStorage.getItem('ss_sema_data'))||JSON.parse(JSON.stringify(ORIG));
+let LOG=JSON.parse(localStorage.getItem('ss_sema_log'))||{};
+let stockOnHand=JSON.parse(localStorage.getItem('ss_sema_stock'))||null;
+let currentFilter="TODOS",currentSort="restantes_asc",currentSearch="",expandedName=null,invOpen=false;
+
+function save(){localStorage.setItem('ss_sema_data',JSON.stringify(DATA));localStorage.setItem('ss_sema_log',JSON.stringify(LOG))}
+function saveStock(){localStorage.setItem('ss_sema_stock',JSON.stringify(stockOnHand))}
+const COLORS={URGENTE:"#dc2626",PRONTO:"#f59e0b",ACTIVO:"#16a34a",GRATIS:"#6366f1",COMPLETADO:"#94a3b8",TODOS:"#64748b"};
+const BGS={URGENTE:"#fef2f2",PRONTO:"#fffbeb",ACTIVO:"#f0fdf4",GRATIS:"#eef2ff",COMPLETADO:"#f1f5f9"};
+function getStatus(r){const s=typeof r.semanas_restantes==="number"?r.semanas_restantes:null;if(s===null)return"GRATIS";if(s<=0)return"COMPLETADO";if(s<=2)return"URGENTE";if(s<=4)return"PRONTO";return"ACTIVO"}
+function getPct(r){if(typeof r.semanas_compradas!=="number")return 0;return Math.min(100,Math.round((r.semana_actual/r.semanas_compradas)*100))}
+function toast(m){const t=document.getElementById('toast');document.getElementById('toastMsg').textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500)}
+function fmtDate(d){const dt=new Date(d);return dt.toLocaleDateString('es-MX',{day:'2-digit',month:'short',year:'numeric'})+' '+dt.toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'})}
+function safeId(n){return n.replace(/[^a-zA-Z0-9]/g,'_')}
+function fmt(n){return n.toLocaleString('en-US')}
+
+// ── Google Sheets API ──
+function setSyncStatus(type){
+  const el=document.getElementById('syncStatus');
+  if(type==='ok'){el.className='sync-status sync-ok';el.textContent='● Sincronizado'}
+  else if(type==='pending'){el.className='sync-status sync-pending';el.textContent='● Enviando...'}
+  else{el.className='sync-status sync-err';el.textContent='● Error sync'}
+}
+
+async function postToSheet(payload){
+  setSyncStatus('pending');
+  try{
+    await fetch(API_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(payload)});
+    setSyncStatus('ok');
+    return true;
+  }catch(e){
+    console.error('Sync error:',e);
+    setSyncStatus('err');
+    return false;
+  }
+}
+
+async function logDoseToSheet(nombre,units,semana){
+  return postToSheet({action:'log_dose',nombre,units,semana});
+}
+
+async function syncAll(){
+  document.getElementById('syncBtn').disabled=true;
+  const ok=await postToSheet({action:'sync',patients:DATA.filter(r=>r.nombre)});
+  if(stockOnHand!==null)await postToSheet({action:'update_stock',stock:stockOnHand});
+  document.getElementById('syncBtn').disabled=false;
+  if(ok)toast('☁️ Datos sincronizados con Google Sheets');
+}
+
+// ── Totals ──
+function getTotals(){const active=DATA.filter(r=>r.nombre&&getStatus(r)!=="COMPLETADO");return{owedMin:active.reduce((s,r)=>s+(r.restante_min||0),0),owedMax:active.reduce((s,r)=>s+(r.restante_max||0),0)}}
+
+// ── Inventory ──
+function renderInventory(){const{owedMin,owedMax}=getTotals();if(stockOnHand!==null)document.getElementById('stockInput').value=stockOnHand;if(stockOnHand===null){document.getElementById('invResults').innerHTML='<div class="inv-note">Ingresa las unidades en stock y presiona Calcular.</div>';return}const diffMin=stockOnHand-owedMax;const diffMax=stockOnHand-owedMin;document.getElementById('invResults').innerHTML=`<div class="inv-cards"><div class="inv-card inv-stock"><div class="inv-card-label">En Stock</div><div class="inv-card-value">${fmt(stockOnHand)}</div><div class="inv-card-sub">unidades disponibles</div></div><div class="inv-card inv-owed-min"><div class="inv-card-label">Deuda Mínima</div><div class="inv-card-value">${fmt(owedMin)}</div><div class="inv-card-sub">mejor caso</div></div><div class="inv-card inv-owed-max"><div class="inv-card-label">Deuda Máxima</div><div class="inv-card-value">${fmt(owedMax)}</div><div class="inv-card-sub">peor caso</div></div><div class="inv-card inv-result ${diffMin<0?'deficit':''}">${diffMin<0?`<div class="inv-card-label">🚨 Ordenar Mínimo</div><div class="inv-card-value">${fmt(Math.abs(diffMin))}</div><div class="inv-card-sub">uds que faltan</div>`:`<div class="inv-card-label">✅ Sobrante</div><div class="inv-card-value">${fmt(diffMin)}</div><div class="inv-card-sub">uds de sobra</div>`}</div></div><div class="inv-note"><strong>Resumen:</strong> ${fmt(stockOnHand)} en stock. Debes ${fmt(owedMin)}–${fmt(owedMax)} uds. ${diffMin<0?`<span style="color:#dc2626;font-weight:700">⚠️ Ordenar al menos ${fmt(Math.abs(diffMin))} uds.</span>`:`<span style="color:#16a34a;font-weight:700">Stock suficiente.</span>`}</div>`}
+document.getElementById('invToggle').addEventListener('click',()=>{invOpen=!invOpen;document.getElementById('invBody').classList.toggle('hidden',!invOpen);document.getElementById('invArrow').textContent=invOpen?'▲ Cerrar':'▼ Abrir';if(invOpen)renderInventory()});
+document.getElementById('calcBtn').addEventListener('click',()=>{const v=parseInt(document.getElementById('stockInput').value);if(isNaN(v)||v<0){toast('⚠️ Número inválido');return}stockOnHand=v;saveStock();renderInventory();postToSheet({action:'update_stock',stock:v});toast('📦 Inventario: '+fmt(v)+' uds')});
+
+// ── KPIs ──
+function renderKPIs(){const all=DATA.filter(r=>r.nombre);const comp=all.filter(r=>getStatus(r)==="COMPLETADO").length;const urg=all.filter(r=>getStatus(r)==="URGENTE").length;const pro=all.filter(r=>getStatus(r)==="PRONTO").length;const{owedMin,owedMax}=getTotals();document.getElementById("kpis").innerHTML=`<div class="kpi kpi-green"><div class="kpi-label">Activos</div><div class="kpi-value">${all.length-comp}</div><div class="kpi-sub">en programa</div></div><div class="kpi kpi-red"><div class="kpi-label">Urgentes</div><div class="kpi-value">${urg}</div><div class="kpi-sub">≤2 semanas</div></div><div class="kpi kpi-yellow"><div class="kpi-label">Pronto</div><div class="kpi-value">${pro}</div><div class="kpi-sub">3-4 semanas</div></div><div class="kpi kpi-purple"><div class="kpi-label">Comprometidas</div><div class="kpi-value">${fmt(owedMin)}–${fmt(owedMax)}</div><div class="kpi-sub">uds pendientes</div></div>`}
+
+function getFiltered(){let d=DATA.filter(r=>r.nombre);if(currentSearch)d=d.filter(r=>r.nombre.toLowerCase().includes(currentSearch.toLowerCase()));if(currentFilter!=="TODOS")d=d.filter(r=>getStatus(r)===currentFilter);d.sort((a,b)=>{const sa=typeof a.semanas_restantes==="number"?a.semanas_restantes:999;const sb=typeof b.semanas_restantes==="number"?b.semanas_restantes:999;if(currentSort==="restantes_asc")return sa-sb;if(currentSort==="restantes_desc")return sb-sa;if(currentSort==="dosis_desc")return b.dosis_actual-a.dosis_actual;return a.nombre.localeCompare(b.nombre)});return d}
+
+function renderList(){const filtered=getFiltered();document.getElementById("count").textContent=filtered.length+" resultados";document.getElementById("patients").innerHTML=filtered.map(r=>{const st=getStatus(r),c=COLORS[st],bg=BGS[st],pct=getPct(r),isOpen=expandedName===r.nombre;const wk=typeof r.semanas_restantes==="number"?r.semanas_restantes+" sem":"—";const rest=r.restante_min!=null?(r.restante_max!=null&&r.restante_max!==r.restante_min?r.restante_min+"–"+r.restante_max:""+r.restante_min):"—";const logs=LOG[r.nombre]||[];const done=st==="COMPLETADO";let det="";if(isOpen){det=`<div class="detail"><div class="detail-grid"><div><div class="dl">Programa</div><div class="dv">${r.semanas_compradas} semanas</div><div class="ds">Semana ${r.semana_actual} de ${r.semanas_compradas}</div></div><div><div class="dl">Dosis Base</div><div class="dv">${r.dosis_actual} uds</div><div class="ds">por aplicación</div></div><div><div class="dl">Restante</div><div class="dv">${rest} uds</div><div class="ds">mín–máx</div></div></div>${done?'<div class="completed-banner">✅ PROGRAMA COMPLETADO</div>':`<div class="dose-section"><div class="dose-title">💉 Administrar Dosis</div><div class="dose-row"><div class="dose-group"><div class="dose-lbl">Unidades administradas</div><input type="number" class="dose-input" id="di_${safeId(r.nombre)}" value="${r.dosis_actual}" min="1" max="500" onclick="event.stopPropagation()" onkeydown="if(event.key==='Enter'){event.stopPropagation();adminDose('${r.nombre.replace(/'/g,"\\'")}');}"></div><button class="btn-admin" onclick="event.stopPropagation();adminDose('${r.nombre.replace(/'/g,"\\'")}')">✅ Administrar</button></div><div class="dose-note">Pre-llenado con dosis base (${r.dosis_actual} uds). Cámbialo si hoy fue diferente.</div><div class="change-dosis"><button class="btn-change" onclick="event.stopPropagation();changeDosis('${r.nombre.replace(/'/g,"\\'")}')">✏️ Cambiar dosis base</button></div></div>`}${logs.length?`<div class="history"><div class="hist-title">Historial (${logs.length})</div>${logs.slice().reverse().slice(0,8).map(l=>`<div class="hist-item"><span class="hist-dot"></span><span class="hist-date">${fmtDate(l.date)}</span><span>${l.units} uds</span></div>`).join('')}${logs.length>8?`<div class="hist-item" style="color:#94a3b8;font-style:italic">...y ${logs.length-8} más</div>`:''}</div>`:'<div class="history"><div class="hist-title">Historial</div><div class="hist-empty">Sin aplicaciones registradas</div></div>'}</div>`}return`<div class="pcard" data-name="${r.nombre}" style="border-color:${isOpen?c+'44':'#f1f5f9'}"><div class="prow"><span class="badge" style="background:${bg};color:${c}">${st}</span><span class="pname">${r.nombre}</span><div class="pbar-wrap"><div class="pbar"><div class="pbar-fill" style="width:${pct}%;background:${c}"></div></div><div class="pbar-pct">${pct}%</div></div><span class="pweeks">${wk}</span></div>${det}</div>`}).join('')}
+
+// ── Actions ──
+window.adminDose=function(nombre){const input=document.getElementById('di_'+safeId(nombre));if(!input)return;const units=parseInt(input.value);if(!units||units<=0){toast('⚠️ Cantidad inválida');return}const r=DATA.find(p=>p.nombre===nombre);if(!r)return;if(!confirm(`Confirmar: ${units} uds a\n${nombre}`))return;r.semana_actual=(r.semana_actual||0)+1;if(typeof r.semanas_restantes==='number')r.semanas_restantes=Math.max(0,r.semanas_restantes-1);if(r.restante_min!=null)r.restante_min=Math.max(0,r.restante_min-units);if(r.restante_max!=null)r.restante_max=Math.max(0,r.restante_max-units);if(stockOnHand!==null){stockOnHand=Math.max(0,stockOnHand-units);saveStock()}if(!LOG[nombre])LOG[nombre]=[];LOG[nombre].push({date:new Date().toISOString(),units});save();renderKPIs();renderList();if(invOpen)renderInventory();logDoseToSheet(nombre,units,r.semana_actual);toast('✅ '+units+' uds → '+nombre.split(' ')[0])};
+
+window.changeDosis=function(nombre){const r=DATA.find(p=>p.nombre===nombre);if(!r)return;const v=prompt('Dosis actual: '+r.dosis_actual+' uds\n\nNueva dosis base:',r.dosis_actual);if(v===null)return;const n=parseInt(v);if(!n||n<=0){toast('⚠️ Inválida');return}r.dosis_actual=n;save();renderList();toast('✅ Dosis base → '+n+' uds')};
+
+window.syncAll=syncAll;
+
+// ── Events ──
+document.getElementById("search").addEventListener("input",e=>{currentSearch=e.target.value;expandedName=null;renderList()});
+document.getElementById("sortSel").addEventListener("change",e=>{currentSort=e.target.value;renderList()});
+document.getElementById("patients").addEventListener("click",e=>{if(e.target.closest('.btn-admin')||e.target.closest('.btn-change')||e.target.closest('.dose-input'))return;const card=e.target.closest('.pcard');if(!card)return;expandedName=expandedName===card.dataset.name?null:card.dataset.name;renderList()});
+document.querySelectorAll(".fbtn").forEach(btn=>{btn.addEventListener("click",()=>{currentFilter=btn.dataset.f;expandedName=null;updateBtns();renderList()})});
+document.getElementById("resetBtn").addEventListener("click",()=>{if(confirm('¿Resetear TODO?\nSe pierde historial local.')){localStorage.removeItem('ss_sema_data');localStorage.removeItem('ss_sema_log');localStorage.removeItem('ss_sema_stock');location.reload()}});
+function updateBtns(){document.querySelectorAll(".fbtn").forEach(btn=>{const f=btn.dataset.f;const a=f===currentFilter;btn.style.background=a?COLORS[f]:"#f1f5f9";btn.style.color=a?"#fff":COLORS[f]})}
+
+renderKPIs();updateBtns();renderList();
+</script>
+</body>
+</html>
